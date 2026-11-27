@@ -1,7 +1,8 @@
-// three small things, all optional: the page reads fine without this file.
+// four small things, all optional: the page reads fine without this file.
 // 1. hero: an ascii ridge-line field of moving sine waves
 // 2. bench: an ascii board that powers on, flashes, boots and gets tested, with a serial console
 // 3. cards: a soft light that follows the pointer
+// 4. github numbers, and work demos you can press (speakers, a pen, a record button, the deck)
 // animations pause off-screen and in background tabs, and stay still under prefers-reduced-motion.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -346,6 +347,141 @@
       bars(1 - (1 - g) ** 3);
       barsDone = g >= 1;
     });
+  }
+
+  // 2d. github numbers: baked at build time, refreshed from /github.json (cron on the server, tools/github.py)
+  fetch("/github.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    for (const el of document.querySelectorAll("[data-gh]")) {
+      const k = el.dataset.gh, v = typeof d[k] === "number" ? d[k] : d.by && d.by[k];
+      if (typeof v === "number") el.textContent = v.toLocaleString("en-US");
+    }
+  }).catch(() => {});
+
+  // 2e. the work visuals can be pressed. without this file they stay still frames.
+  // centuryplay: pick a speaker, stop / play
+  const cp = document.querySelector(".cp");
+  if (cp) {
+    const spks = [...cp.querySelectorAll(".spk")], head = cp.querySelector(".cp-head span"), stop = cp.querySelector(".stop");
+    const check = cp.querySelector(".check"), prog = cp.querySelector(".prog");
+    let on = spks[0], playing = true;
+    const sync = () => {
+      for (const s of spks) {
+        const sel = s === on;
+        s.classList.toggle("on", sel);
+        s.setAttribute("aria-pressed", sel);
+        const small = s.querySelector("small");
+        small.textContent = sel && playing ? "playing · lossless" : small.dataset.idle;
+      }
+      on.children[2].append(check);
+      on.append(prog);
+      cp.classList.toggle("is-stopped", !playing);
+      head.textContent = playing ? "playing on " + on.querySelector("b").textContent : "not playing";
+      stop.textContent = playing ? "■ stop" : "▶ play";
+    };
+    for (const s of spks) s.addEventListener("click", () => { on = s; playing = true; sync(); });
+    stop.addEventListener("click", () => { playing = !playing; sync(); });
+  }
+
+  // pad: draw on the tablet. pen pressure sets the width; strokes fade after a moment.
+  const pen = document.querySelector(".ink");
+  if (pen) {
+    const NS = "http://www.w3.org/2000/svg", mine = document.createElementNS(NS, "g");
+    mine.setAttribute("class", "mine");
+    pen.append(mine);
+    const hint = pen.closest(".screen").querySelector(".hint");
+    let stroke = null, last = null;
+    const at = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(pen.getScreenCTM().inverse());
+    pen.addEventListener("pointerdown", e => {
+      pen.setPointerCapture(e.pointerId);
+      stroke = mine.appendChild(document.createElementNS(NS, "g"));
+      last = at(e);
+      if (hint) hint.textContent = "pen · drawing";
+    });
+    pen.addEventListener("pointermove", e => {
+      if (!stroke) return;
+      const p = at(e), seg = document.createElementNS(NS, "path");
+      const w = e.pointerType === "pen" ? 1 + 5 * e.pressure : 3;
+      seg.setAttribute("d", `M${last.x.toFixed(1)} ${last.y.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+      seg.setAttribute("stroke-width", w.toFixed(1));
+      stroke.append(seg);
+      last = p;
+    });
+    const end = () => {
+      if (!stroke) return;
+      const g = stroke;
+      g.classList.add("done");
+      g.addEventListener("animationend", () => g.remove());
+      if (still.matches) setTimeout(() => g.remove(), 1500);
+      stroke = null;
+      if (hint) hint.textContent = "draw here ✎";
+    };
+    pen.addEventListener("pointerup", end);
+    pen.addEventListener("pointercancel", end);
+  }
+
+  // equip-1: the phone's record button starts and stops the capture
+  const board = document.querySelector(".board");
+  const rec = board && board.querySelector(".recbtn");
+  if (rec) {
+    let live = true;
+    const toggle = () => {
+      live = !live;
+      board.classList.toggle("is-idle", !live);
+      rec.setAttribute("aria-pressed", live);
+      board.querySelector(".live").textContent = live ? "live" : "idle";
+    };
+    rec.addEventListener("click", toggle);
+    rec.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  }
+
+  // pocketdeck: the nav switches pages, tiles toggle, the timer counts, the clock is real
+  const pd = document.querySelector(".pd");
+  if (pd) {
+    const tabs = [...pd.querySelectorAll(".pd-nav button")], pages = [...pd.querySelectorAll("[data-page]")];
+    const show = name => {
+      for (const t of tabs) { t.classList.toggle("on", t.dataset.go === name); t.setAttribute("aria-pressed", t.dataset.go === name); }
+      for (const p of pages) p.hidden = p.dataset.page !== name;
+      if (name === "music") {  // what's actually playing, from the listening section's last.fm data
+        const track = document.querySelector("[data-fm-track]"), artist = document.querySelector("[data-fm-artist]");
+        if (track && track.textContent.trim()) pd.querySelector("[data-pd-track]").textContent = track.textContent;
+        if (artist && artist.textContent.trim()) pd.querySelector("[data-pd-artist]").textContent = artist.textContent;
+      }
+    };
+    for (const b of pd.querySelectorAll("[data-go]")) b.addEventListener("click", () => show(b.dataset.go));
+    for (const t of pd.querySelectorAll(".t[data-on]")) {
+      t.addEventListener("click", () => {
+        const on = t.getAttribute("aria-pressed") !== "true";
+        t.setAttribute("aria-pressed", on);
+        t.classList.toggle("off", !on);
+        t.querySelector("small span").textContent = on ? t.dataset.on : t.dataset.off;
+      });
+    }
+    const timer = pd.querySelector("[data-timer]");
+    if (timer) {
+      let left = +timer.dataset.timer, tick = 0;
+      const out = timer.querySelector("b span"), state = timer.querySelector("small");
+      const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      timer.addEventListener("click", () => {
+        if (tick) { clearInterval(tick); tick = 0; }
+        else tick = setInterval(() => { left = left > 0 ? left - 1 : 1500; out.textContent = fmt(left); }, 1000);
+        timer.classList.toggle("run", !!tick);
+        state.textContent = tick ? "running" : "paused";
+      });
+    }
+    const clock = pd.querySelector("[data-clock]");
+    if (clock) {
+      const [h, m] = clock.querySelectorAll("b"), [day, date] = clock.querySelectorAll("span");
+      const now = () => {
+        const d = new Date();
+        h.textContent = String(d.getHours()).padStart(2, "0");
+        m.textContent = String(d.getMinutes()).padStart(2, "0");
+        day.textContent = d.toLocaleDateString("en-US", { weekday: "short" }).toLowerCase();
+        date.textContent = d.getDate() + " " + d.toLocaleDateString("en-US", { month: "short" }).toLowerCase();
+      };
+      now();
+      setInterval(now, 15000);
+    }
   }
 
   // 3. pointer light on cards

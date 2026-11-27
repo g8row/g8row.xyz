@@ -1,10 +1,10 @@
-import math, html
+import math, html, re, shutil, sys
 # builds site/index.html from tools/index.tpl.html: m3 shape paths, the baked hero frame,
 # the bench board drawing and the ascii background shapes. run: python3 tools/build.py
 import os
 SP = os.path.dirname(os.path.abspath(__file__)) + '/'
 OUT = SP + '../site/index.html'
-t = open(SP + 'index.tpl.html').read()
+t = open(SP + 'index.tpl.html', encoding='utf-8').read()
 
 def shape_path(n, a, N=96):
     p = []
@@ -15,7 +15,7 @@ def shape_path(n, a, N=96):
 SH = dict(cookie=(9, .07), clover=(4, .2), flower=(8, .12), burst=(12, .05))
 for k, v in SH.items(): t = t.replace('{{%s}}' % k, shape_path(*v))
 t = t.replace('{{wave}}', 'M0 8' + ''.join(' Q%d 1 %d 8 T%d 8' % (x + 10, x + 20, x + 40) for x in range(0, 800, 40)))
-t = t.replace('{{hero-lines}}', open(SP + 'hero-lines.txt').read()).replace('{{hero-peaks}}', open(SP + 'hero-peaks.txt').read())
+t = t.replace('{{hero-lines}}', open(SP + 'hero-lines.txt', encoding='utf-8').read()).replace('{{hero-peaks}}', open(SP + 'hero-peaks.txt', encoding='utf-8').read())
 
 # pad: a pen stroke with pressure (short segments of varying width) revealed by a mask, plus a frame-time strip
 def pad():
@@ -110,7 +110,7 @@ t = t.replace('{{deco-music}}', deco('burst', 'l', nrows=30))
 # listening: a last.fm snapshot (tools/lastfm.json) baked in with a first frame of each drawing.
 # site.js redraws the same things live; keep the two in step.
 import json, datetime
-fm = json.load(open(SP + 'lastfm.json'))
+fm = json.load(open(SP + 'lastfm.json', encoding='utf-8'))
 esc = html.escape
 rnd = lambda v: math.floor(v + 0.5)  # js Math.round
 def day(u):  # "7 nov"; %-d is glibc/bsd only, so build the day number by hand (runs on windows too)
@@ -219,6 +219,19 @@ def bar(a):
 t = t.replace('{{fm-bars}}', ''.join(bar(a) for a in fm['top']))
 t = t.replace('{{fm-scrobbles}}', '{:,}'.format(fm['scrobbles'])).replace('{{fm-artists}}', '{:,}'.format(fm['artists']))
 t = t.replace('{{fm-since}}', datetime.datetime.fromtimestamp(fm['since'], datetime.timezone.utc).strftime('%Y'))
+
+# github numbers: a snapshot (tools/github.py) baked in; site.js swaps in /github.json, refreshed by cron
+gh = json.load(open(SP + 'github.json', encoding='utf-8'))
+t = re.sub(r'\{\{gh:([\w.-]+)\}\}', lambda m: '{:,}'.format(gh[m.group(1)] if m.group(1) in ('stars', 'repos') else gh['by'].get(m.group(1), 0)), t)
+
+# the g8row design system (vendor/design, a submodule pinned to a release) provides the tokens and fonts
+DS = SP + '../vendor/design/dist/'
+if not os.path.isdir(DS):
+    sys.exit('vendor/design is missing: git submodule update --init')
+shutil.copy(DS + 'g8row.tokens.dark.css', SP + '../site/assets/g8row.tokens.dark.css')
+for f in os.listdir(DS + 'fonts'):
+    shutil.copy(DS + 'fonts/' + f, SP + '../site/assets/fonts/' + f)
+
 assert '{{' not in t, t[t.index('{{'):t.index('{{') + 30]
-open(OUT, 'w').write(t)
+open(OUT, 'w', encoding='utf-8', newline='\n').write(t)
 print('ok', len(t))

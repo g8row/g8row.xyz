@@ -12,6 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/g8row.tokens.dark.css">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/site.js" defer></script>
 </head>
@@ -57,7 +58,7 @@
 <div class="cells facts">
   <div class="cell"><span class="eyebrow">now</span><b>konsulko</b><span>junior engineer, secure boot</span></div>
   <div class="cell"><span class="eyebrow">studied</span><b>cs, fmi '26</b><span>sofia university</span></div>
-  <div class="cell"><span class="eyebrow">open source</span><b>469 ★</b><span>44 public repos</span></div>
+  <div class="cell"><span class="eyebrow">open source</span><b><data data-gh="stars">{{gh:stars}}</data> ★</b><span><data data-gh="repos">{{gh:repos}}</data> public repos</span></div>
   <div class="cell"><span class="eyebrow">homelab</span><b>self-hosted</b><span>media, servers, networking</span></div>
 </div>
 
@@ -72,23 +73,23 @@
     <article class="card feature lit">
       <div class="text">
         <div class="top"><svg class="shape a" aria-hidden="true"><use href="#s-cookie"/></svg>
-          <div><h3>centuryplay</h3><span class="sub">kotlin · android 11+ · 63 ★</span></div></div>
+          <div><h3>centuryplay</h3><span class="sub">kotlin · android 11+ · <data data-gh="centuryplay">{{gh:centuryplay}}</data> ★</span></div></div>
         <p>streams whatever my android phone is playing to airplay speakers. i built it so a 1990s bang &amp; olufsen beosound century could play from my phone, through a raspberry pi running shairport-sync. lossless, multi-room, and it shows up in the system output switcher like any bluetooth device.</p>
         <div class="row"><span class="chip a">kotlin</span><span class="chip">airplay 2</span><span class="chip o">material 3 expressive</span><span class="chip o">shizuku</span></div>
         <div class="row"><a class="btn" href="https://github.com/g8row/centuryplay">source ↗</a></div>
       </div>
-      <div class="visual" aria-hidden="true">
+      <div class="visual" role="group" aria-label="centuryplay demo: pick a speaker">
         <div class="cp">
           <div class="cp-head"><b>centuryplay</b><span>playing on century</span></div>
-          <div class="spk on">
-            <span class="ic"><svg><use href="#s-speaker"/></svg></span>
-            <span><b>century</b><small>playing · lossless</small></span>
-            <span class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-            <div class="prog"><div class="w"><svg><use href="#s-wave"/></svg></div><span class="knob"></span><span class="flat"></span></div>
-          </div>
-          <div class="spk"><span class="ic"><svg><use href="#s-speaker"/></svg></span><span><b>living room</b><small>airplay 2 · 192.168.1.20</small></span><span></span></div>
-          <div class="spk"><span class="ic"><svg><use href="#s-laptop"/></svg></span><span><b>macbook</b><small>airplay 2 · 192.168.1.31</small></span><span></span></div>
-          <div class="cp-bar"><span>alac · 44.1 khz · multi-room</span><span class="stop">■ stop</span></div>
+          <button class="spk on" aria-pressed="true">
+            <span class="ic" aria-hidden="true"><svg><use href="#s-speaker"/></svg></span>
+            <span><b>century</b><small data-idle="airplay 2 · 192.168.1.14">playing · lossless</small></span>
+            <span><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+            <span class="prog" aria-hidden="true"><span class="w"><svg><use href="#s-wave"/></svg></span><span class="knob"></span><span class="flat"></span></span>
+          </button>
+          <button class="spk" aria-pressed="false"><span class="ic" aria-hidden="true"><svg><use href="#s-speaker"/></svg></span><span><b>living room</b><small data-idle="airplay 2 · 192.168.1.20">airplay 2 · 192.168.1.20</small></span><span></span></button>
+          <button class="spk" aria-pressed="false"><span class="ic" aria-hidden="true"><svg><use href="#s-laptop"/></svg></span><span><b>macbook</b><small data-idle="airplay 2 · 192.168.1.31">airplay 2 · 192.168.1.31</small></span><span></span></button>
+          <div class="cp-bar"><span>alac · 44.1 khz · multi-room</span><button class="stop">■ stop</button></div>
         </div>
       </div>
     </article>
@@ -110,7 +111,7 @@
       </div>
       <div class="visual" aria-hidden="true">
         <div class="tablet"><div class="screen">
-          <div class="bar"><span>dizi · 120 hz</span><span>hwui · vulkan</span></div>
+          <div class="bar"><span>dizi · 120 hz</span><span class="hint">draw here ✎</span></div>
           {{pad}}
           <div class="ft"><span>frame time</span><span>pen · bonded</span></div>
         </div></div>
@@ -125,8 +126,8 @@
         <div class="pipe" aria-label="ieee-1394 camera to rk3528a to mediamtx to webrtc to android"><span>ieee-1394</span><i>→</i><span class="on">rk3528a</span><i>→</i><span>mediamtx</span><i>→</i><span>whep</span><i>→</i><span>android</span></div>
         <div class="row"><a class="btn" href="https://github.com/g8row/meta-firewire-recorder">meta-firewire-recorder ↗</a><a class="btn" href="https://github.com/g8row/meta-rockchip">meta-rockchip ↗</a></div>
       </div>
-      <div class="visual" aria-hidden="true">
-        <svg class="board" viewBox="0 0 560 290">
+      <div class="visual">
+        <svg class="board" viewBox="0 0 560 290" role="group" aria-label="equip-1 demo: press record on the phone">
           <rect class="part" x="30" y="120" width="100" height="56" rx="12"/>
           <rect class="part" x="8" y="132" width="26" height="32" rx="7"/>
           <circle class="soc" cx="20" cy="148" r="9"/>
@@ -156,14 +157,15 @@
           <text x="424" y="176">webrtc</text>
           <rect class="part" x="478" y="62" width="72" height="150" rx="14"/>
           <rect x="484" y="74" width="60" height="126" rx="7" fill="#0d0f13"/>
-          <text class="hot" x="490" y="90" style="font-size:10px">live</text>
+          <text class="hot live" x="490" y="90" style="font-size:10px">live</text>
           <circle class="rec" cx="536" cy="86" r="3"/>
           <rect x="489" y="98" width="50" height="36" rx="4" fill="#1b222c"/>
           <path d="M509 108 L509 124 L522 116 Z" fill="#a8c7fa"/>
           <rect x="489" y="144" width="40" height="4" rx="2" fill="#2a2a2a"/>
           <rect x="489" y="154" width="28" height="4" rx="2" fill="#2a2a2a"/>
-          <circle cx="514" cy="182" r="10" fill="#a8c7fa"/>
-          <circle cx="514" cy="182" r="4" fill="#e5484d"/>
+          <g class="recbtn" role="button" tabindex="0" aria-label="record" aria-pressed="true">
+            <circle class="hit" cx="514" cy="182" r="18"/><circle class="ring" cx="514" cy="182" r="10"/><circle class="dot" cx="514" cy="182" r="4"/>
+          </g>
         </svg>
       </div>
     </article>
@@ -176,27 +178,48 @@
         <div class="pipe" aria-label="boot chain: lk to u-boot to linux 7.0 to pocketjs to deckd on the host"><span>lk</span><i>→</i><span>u-boot</span><i>→</i><span class="on">linux 7.0</span><i>→</i><span>pocketjs</span><i>→</i><span>deckd</span></div>
         <div class="row"><a class="btn" href="https://github.com/g8row/pocketdeck">source ↗</a><a class="btn" href="https://github.com/g8row/pocketjs/tree/android-host">pocketjs ↗</a></div>
       </div>
-      <div class="visual" aria-hidden="true">
+      <div class="visual" role="group" aria-label="pocketdeck demo: switch pages and press tiles">
         <div class="tablet"><div class="pd-wrap"><div class="pd">
           <div class="pd-rail">
-            <div class="pd-time"><b>14</b><b>56</b><span>mon</span><span class="d">23 nov</span>
+            <div class="pd-time" data-clock><b>14</b><b>56</b><span>mon</span><span class="d">23 nov</span>
               <small>claude</small><small class="w">● 1 wait</small><small>76%↑</small></div>
-            <div class="lay pd-wave"><pre class="pw-dim">
+            <div class="lay pd-wave" aria-hidden="true"><pre class="pw-dim">
 {{pd-wave-dim}}</pre><pre class="pw-hot">
 {{pd-wave-hot}}</pre></div>
           </div>
           <div class="pd-main">
-            <div class="pd-nav"><span>board</span><span class="on">deck</span><span class="hot">claude</span><span>usage</span><span>music</span></div>
-            <div class="pd-tiles">
-              <span class="t c mic"><svg><use href="#s-mic"/></svg><small><i></i>live</small></span>
-              <span class="t p"><span class="chipc"><svg><use href="#s-spark"/></svg></span>claude</span>
-              <span class="t"><svg><use href="#s-term"/></svg></span>
-              <span class="t"><svg><use href="#s-screen"/></svg></span>
-              <span class="t s blue"><b><svg><use href="#s-timer"/></svg>24:58</b><small>paused</small></span>
-              <span class="t s latte"><b><svg><use href="#s-cup"/></svg>awake</b><small>caffeine</small></span>
+            <div class="pd-nav"><button data-go="board">board</button><button data-go="deck" class="on" aria-pressed="true">deck</button><button data-go="claude" class="hot">claude</button><button data-go="usage">usage</button><button data-go="music">music</button></div>
+            <div class="pd-tiles" data-page="deck">
+              <button class="t c mic" aria-pressed="true" data-on="live" data-off="muted" aria-label="microphone"><svg aria-hidden="true"><use href="#s-mic"/></svg><small><i></i><span>live</span></small></button>
+              <button class="t p" data-go="claude"><span class="chipc" aria-hidden="true"><svg><use href="#s-spark"/></svg></span>claude</button>
+              <button class="t" aria-label="terminal"><svg aria-hidden="true"><use href="#s-term"/></svg></button>
+              <button class="t" aria-label="screenshot"><svg aria-hidden="true"><use href="#s-screen"/></svg></button>
+              <button class="t s blue" data-timer="1498" aria-label="focus timer"><b><svg aria-hidden="true"><use href="#s-timer"/></svg><span>24:58</span></b><small>paused</small></button>
+              <button class="t s latte" aria-pressed="true" data-on="caffeine" data-off="can sleep" aria-label="keep awake"><b><svg aria-hidden="true"><use href="#s-cup"/></svg>awake</b><small><span>caffeine</span></small></button>
+            </div>
+            <div class="pd-page pd-board" data-page="board" hidden>
+              <div class="pf"><i>linux cpu</i><b>12<small>%</small></b><s style="--v:.12"></s><em>8 cores · 3.4 ghz</em></div>
+              <div class="pf"><i>linux ram</i><b>64<small>%</small></b><s style="--v:.64"></s><em>10.1 / 15.6 gb</em></div>
+              <div class="pf"><i>tablet</i><b>76<small>% ↑</small></b><s class="ok" style="--v:.76"></s><em>31 °c · 4.02 v</em></div>
+              <div class="pf"><i>tablet ram</i><b>725<small>mb</small></b><s style="--v:.84"></s><em>free of 861 mb</em></div>
+            </div>
+            <div class="pd-page pd-claude" data-page="claude" hidden>
+              <div class="pd-chips"><span class="on">✳ g8row.xyz</span><span><i></i>dotfiles</span></div>
+              <div class="pf"><i>g8row.xyz</i><em>you › add pocketdeck as a project</em><p>done. it's the fourth row, with the deck page drawn in html and the rail's ascii wave from build.py.</p></div>
+              <div class="pf a"><i>now</i><p class="big">editing site.js</p><em>· read index.tpl.html<br>· edit site.css<br>· bash build.py</em></div>
+            </div>
+            <div class="pd-page pd-usage" data-page="usage" hidden>
+              <div class="pf"><i>output tokens · today</i><b class="acc">143.9k</b><em>3 sessions · 99% cached · 144 msgs</em></div>
+              <div class="pf"><i>by hour</i><div class="pd-bars"><s style="--v:.05"></s><s style="--v:.05"></s><s style="--v:.12"></s><s style="--v:.3"></s><s style="--v:.2"></s><s style="--v:.42"></s><s style="--v:.62"></s><s style="--v:.5"></s><s style="--v:.75"></s><s class="now" style="--v:1"></s><s style="--v:.33"></s><s style="--v:.05"></s><s style="--v:.05"></s><s style="--v:.05"></s></div></div>
+            </div>
+            <div class="pd-page pd-music" data-page="music" hidden>
+              <svg class="art" aria-hidden="true"><use href="#s-clover"/></svg>
+              <div class="pf a"><i>now playing</i><p class="big" data-pd-track>windowlicker</p><em data-pd-artist>aphex twin</em></div>
+              <s style="--v:.44"></s>
+              <div class="pd-ctl"><span>2:41</span><span class="play" aria-hidden="true"></span><span>6:07</span></div>
             </div>
           </div>
-          <svg class="pd-crack" viewBox="0 0 512 300" preserveAspectRatio="none">
+          <svg class="pd-crack" aria-hidden="true" viewBox="0 0 512 300" preserveAspectRatio="none">
             <path d="M58 0 L63 34 L54 61 L71 96 L66 131 L82 170 L74 205 L90 248 L84 300"/>
             <path d="M54 61 L31 84 L36 113 L18 150"/><path d="M82 170 L101 186"/>
             <rect x="22" y="44" width="2" height="2"/><rect x="44" y="198" width="2" height="2"/><rect x="11" y="262" width="2" height="2"/>
@@ -207,7 +230,7 @@
   </div>
 
   <div class="cells more">
-    <div class="cell"><div class="hd"><a href="https://github.com/g8row/PhotosBackup">PhotosBackup</a><span class="sub">swift · 226 ★</span></div>
+    <div class="cell"><div class="hd"><a href="https://github.com/g8row/PhotosBackup">PhotosBackup</a><span class="sub">swift · <data data-gh="PhotosBackup">{{gh:PhotosBackup}}</data> ★</span></div>
       <p>backs up iphone photos, videos and albums to google photos, entirely on the phone. no desktop app, no server.</p>
       <div class="row"><span class="chip">swiftui</span><span class="chip o">ios</span></div></div>
     <div class="cell"><div class="hd"><b>lec2tex + durjaven</b><span class="sub">python · latex</span></div>
