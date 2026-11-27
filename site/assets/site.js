@@ -430,6 +430,7 @@
       board.classList.toggle("is-idle", !live);
       rec.setAttribute("aria-pressed", live);
       board.querySelector(".live").textContent = live ? "live" : "idle";
+      rec.querySelector(".tap").textContent = live ? "tap to stop" : "tap to record";
     };
     rec.addEventListener("click", toggle);
     rec.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
@@ -455,6 +456,22 @@
         t.setAttribute("aria-pressed", on);
         t.classList.toggle("off", !on);
         t.querySelector("small span").textContent = on ? t.dataset.on : t.dataset.off;
+      });
+    }
+    // terminal / screenshot: a toast on the deck (and a flash for the screenshot)
+    const toast = pd.querySelector(".pd-toast");
+    let toastT = 0;
+    for (const t of pd.querySelectorAll("[data-say]")) {
+      t.addEventListener("click", () => {
+        toast.textContent = t.dataset.say;
+        toast.classList.add("on");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => toast.classList.remove("on"), 1600);
+        if (t.hasAttribute("data-flash") && !still.matches) {
+          pd.classList.remove("flash");
+          void pd.offsetWidth;
+          pd.classList.add("flash");
+        }
       });
     }
     const timer = pd.querySelector("[data-timer]");

@@ -216,7 +216,7 @@ p{max-width:60ch;text-wrap:pretty}
 .pd-wave.lay .pw-hot{color:var(--accent);opacity:.75}
 .pd-main{display:grid;grid-template-rows:auto minmax(0,1fr);border-left:1px solid #1c1c1c;min-width:0}
 .pd-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.pd-nav button{all:unset;cursor:pointer;position:relative;background:#070707;padding:calc(var(--px) * 8) 0;text-align:center;font-family:var(--mono);font-size:calc(var(--px) * 9);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.pd-nav button{all:unset;cursor:pointer;position:relative;background:#070707;padding:calc(var(--px) * 10) 0;text-align:center;font-family:var(--mono);font-size:calc(var(--px) * 11);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .pd-nav .on{background:var(--container);color:var(--fg)}
 .pd-nav .on::after{content:"";position:absolute;left:50%;bottom:0;width:calc(var(--px) * 16);height:calc(var(--px) * 1.5);margin-left:calc(var(--px) * -8);border-radius:2px;background:var(--accent)}
 .pd-nav .hot{color:var(--accent)}
@@ -389,10 +389,13 @@ p{max-width:60ch;text-wrap:pretty}
 .ink .mine g.done{animation:inkfade 2.4s ease-in 1s forwards}
 @keyframes inkfade{to{opacity:0}}
 .board .recbtn{cursor:pointer;outline:none}
-.board .recbtn .hit{fill:transparent}
+.board .recbtn .hit{fill:transparent;stroke:transparent;stroke-width:2;transition:stroke .2s}
+.board .recbtn:hover .hit{stroke:color-mix(in srgb,var(--accent) 45%,transparent)}
+.board .recbtn .tap{font-family:var(--mono);font-size:11px;fill:var(--accent)}
+.board.is-idle .recbtn .tap{fill:var(--mute)}
 .board .recbtn .ring{fill:var(--accent);transition:fill .2s}
 .board .recbtn .dot{fill:var(--g-rec);transition:r .2s}
-.board .recbtn:focus-visible .hit{stroke:var(--accent);stroke-width:2}
+.board .recbtn:focus-visible .hit{stroke:var(--accent)}
 .board.is-idle .flow,.board.is-idle .air{animation:none;opacity:0}
 .board.is-idle .led,.board.is-idle .rec{animation:none;fill:#3a3a3a}
 .board.is-idle .recbtn .ring{fill:#2a2a2a}
@@ -440,3 +443,10 @@ p{max-width:60ch;text-wrap:pretty}
 .pd-ctl .play::before,.pd-ctl .play::after{content:"";position:absolute;top:32%;width:12%;height:36%;border-radius:1px;background:var(--on-accent);left:36%}
 .pd-ctl .play::after{left:52%}
 @media (prefers-reduced-motion:reduce){.ink .mine g.done{animation-duration:.01s}}
+.pd-nav button:hover{color:var(--fg);background:#101010}
+.pd-tiles button.t:hover{filter:brightness(1.15)}
+.pd-toast{position:absolute;left:50%;bottom:calc(var(--px) * 10);transform:translate(-50%,8px);padding:calc(var(--px) * 5) calc(var(--px) * 10);border-radius:999px;
+  background:var(--container-hi);box-shadow:inset 0 0 0 1px var(--line-2);font:calc(var(--px) * 10)/1.2 var(--mono);color:var(--fg);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.pd-toast.on{opacity:1;transform:translate(-50%,0)}
+.pd.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:pdflash .35s ease-out forwards;pointer-events:none}
+@keyframes pdflash{from{opacity:.45}to{opacity:0}}

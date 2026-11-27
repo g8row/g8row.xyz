@@ -20,7 +20,7 @@
 <a class="skip" href="#work">skip to work</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="s-cookie" viewBox="0 0 100 100"><path d="{{cookie}}"/></symbol>
+  <symbol id="s-biscuit" viewBox="0 0 100 100"><path d="{{cookie}}"/></symbol>
   <symbol id="s-clover" viewBox="0 0 100 100"><path d="{{clover}}"/></symbol>
   <symbol id="s-flower" viewBox="0 0 100 100"><path d="{{flower}}"/></symbol>
   <symbol id="s-burst" viewBox="0 0 100 100"><path d="{{burst}}"/></symbol>
@@ -72,7 +72,7 @@
   <div class="features">
     <article class="card feature lit">
       <div class="text">
-        <div class="top"><svg class="shape a" aria-hidden="true"><use href="#s-cookie"/></svg>
+        <div class="top"><svg class="shape a" aria-hidden="true"><use href="#s-biscuit"/></svg>
           <div><h3>centuryplay</h3><span class="sub">kotlin · android 11+ · <data data-gh="centuryplay">{{gh:centuryplay}}</data> ★</span></div></div>
         <p>streams whatever my android phone is playing to airplay speakers. i built it so a 1990s bang &amp; olufsen beosound century could play from my phone, through a raspberry pi running shairport-sync. lossless, multi-room, and it shows up in the system output switcher like any bluetooth device.</p>
         <div class="row"><span class="chip a">kotlin</span><span class="chip">airplay 2</span><span class="chip o">material 3 expressive</span><span class="chip o">shizuku</span></div>
@@ -164,7 +164,8 @@
           <rect x="489" y="144" width="40" height="4" rx="2" fill="#2a2a2a"/>
           <rect x="489" y="154" width="28" height="4" rx="2" fill="#2a2a2a"/>
           <g class="recbtn" role="button" tabindex="0" aria-label="record" aria-pressed="true">
-            <circle class="hit" cx="514" cy="182" r="18"/><circle class="ring" cx="514" cy="182" r="10"/><circle class="dot" cx="514" cy="182" r="4"/>
+            <rect class="hit" x="474" y="58" width="80" height="158" rx="17"/><circle class="ring" cx="514" cy="182" r="10"/><circle class="dot" cx="514" cy="182" r="4"/>
+            <text class="tap" x="514" y="236" text-anchor="middle">tap to stop</text>
           </g>
         </svg>
       </div>
@@ -192,8 +193,8 @@
             <div class="pd-tiles" data-page="deck">
               <button class="t c mic" aria-pressed="true" data-on="live" data-off="muted" aria-label="microphone"><svg aria-hidden="true"><use href="#s-mic"/></svg><small><i></i><span>live</span></small></button>
               <button class="t p" data-go="claude"><span class="chipc" aria-hidden="true"><svg><use href="#s-spark"/></svg></span>claude</button>
-              <button class="t" aria-label="terminal"><svg aria-hidden="true"><use href="#s-term"/></svg></button>
-              <button class="t" aria-label="screenshot"><svg aria-hidden="true"><use href="#s-screen"/></svg></button>
+              <button class="t" aria-label="terminal" data-say="terminal opened on the host"><svg aria-hidden="true"><use href="#s-term"/></svg></button>
+              <button class="t" aria-label="screenshot" data-say="screenshot saved" data-flash><svg aria-hidden="true"><use href="#s-screen"/></svg></button>
               <button class="t s blue" data-timer="1498" aria-label="focus timer"><b><svg aria-hidden="true"><use href="#s-timer"/></svg><span>24:58</span></b><small>paused</small></button>
               <button class="t s latte" aria-pressed="true" data-on="caffeine" data-off="can sleep" aria-label="keep awake"><b><svg aria-hidden="true"><use href="#s-cup"/></svg>awake</b><small><span>caffeine</span></small></button>
             </div>
@@ -219,6 +220,7 @@
               <div class="pd-ctl"><span>2:41</span><span class="play" aria-hidden="true"></span><span>6:07</span></div>
             </div>
           </div>
+          <span class="pd-toast" role="status" aria-live="polite"></span>
           <svg class="pd-crack" aria-hidden="true" viewBox="0 0 512 300" preserveAspectRatio="none">
             <path d="M58 0 L63 34 L54 61 L71 96 L66 131 L82 170 L74 205 L90 248 L84 300"/>
             <path d="M54 61 L31 84 L36 113 L18 150"/><path d="M82 170 L101 186"/>
@@ -296,7 +298,7 @@ test    capture ......... <b>ok</b>
         <p>graduated in 2026. my state-exam notes turned into durjaven.</p></div></li>
     </ol>
     <aside class="card lab">
-      <svg class="shape" aria-hidden="true"><use href="#s-cookie"/></svg>
+      <svg class="shape" aria-hidden="true"><use href="#s-biscuit"/></svg>
       <span class="eyebrow">homelab &amp; devops</span>
       <h3>a small server at home</h3>
       <p>i self-host media and game servers and a few tools, all in docker, behind nginx with tls. dns lives on cloudflare. it's where i picked up most of my networking and ops.</p>

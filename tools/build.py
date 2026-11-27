@@ -232,6 +232,14 @@ shutil.copy(DS + 'g8row.tokens.dark.css', SP + '../site/assets/g8row.tokens.dark
 for f in os.listdir(DS + 'fonts'):
     shutil.copy(DS + 'fonts/' + f, SP + '../site/assets/fonts/' + f)
 
+# cache busting: assets are cached for an hour, so a deploy could pair new html with old css/js. each asset
+# url carries a hash of its content, so new html always asks for the matching files.
+import hashlib
+for a in ('site.css', 'site.js', 'g8row.tokens.dark.css'):
+    v = hashlib.sha1(open(SP + '../site/assets/' + a, 'rb').read()).hexdigest()[:10]
+    assert t.count('"/assets/%s"' % a) == 1, a
+    t = t.replace('"/assets/%s"' % a, '"/assets/%s?v=%s"' % (a, v))
+
 assert '{{' not in t, t[t.index('{{'):t.index('{{') + 30]
 open(OUT, 'w', encoding='utf-8', newline='\n').write(t)
 print('ok', len(t))

@@ -30,7 +30,9 @@ python3 tools/build.py
 python3 -m http.server 8765 --directory site
 ```
 
-`build.py` copies `g8row.tokens.dark.css` and the fonts from `vendor/design/dist/` into `site/assets/`. to move to
+`build.py` copies `g8row.tokens.dark.css` and the fonts from `vendor/design/dist/` into `site/assets/`. it also stamps
+the css and js urls with a hash of their content (`site.css?v=…`): assets are cached for an hour, so without it a
+deploy could pair new html with an old stylesheet. always build after editing anything in `site/assets/`. to move to
 a newer release of the design system: `git -C vendor/design checkout v1.x.y`, build, commit both.
 
 ## deploy
