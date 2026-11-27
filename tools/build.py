@@ -113,7 +113,9 @@ import json, datetime
 fm = json.load(open(SP + 'lastfm.json'))
 esc = html.escape
 rnd = lambda v: math.floor(v + 0.5)  # js Math.round
-day = lambda u: datetime.datetime.fromtimestamp(u, datetime.timezone.utc).strftime('%-d %b').lower() if u else 'now'
+def day(u):  # "7 nov"; %-d is glibc/bsd only, so build the day number by hand (runs on windows too)
+    if not u: return 'now'
+    d = datetime.datetime.fromtimestamp(u, datetime.timezone.utc); return '%d %s' % (d.day, d.strftime('%b').lower())
 RMP = " .,:;-=+*#%"
 blank = lambda R, C: [[' '] * C for _ in range(R)]
 join = lambda g: '\n'.join(''.join(r).rstrip() for r in g)
@@ -188,6 +190,20 @@ svg = ('<svg class="r-svg" viewBox="0 0 %d %d" preserveAspectRatio="none">' % (R
        '<polygon class="poly" points="%s"/></svg>' % sv(P))
 for k, g in zip(('r-dim', 'r-fill', 'r-sw', 'r-lbl', 'r-hot'), L): t = t.replace('{{%s}}' % k, esc(join(g)))
 t = t.replace('{{r-dias}}', svg + dias).replace('{{fm-genres}}', esc(', '.join(g['g'] for g in G)))
+
+# pocketdeck rail: the vertical ascii sound wave from the tablet, accent strands with dotted gaps between them
+WR, WC = 38, 9
+pw_dim, pw_hot = blank(WR, WC), blank(WR, WC)
+for x in range(WC):
+    amp = WR / 2 * (0.3 + 0.62 * abs(math.sin(x * 1.9 + 0.7)))
+    for y in range(WR):
+        d = abs(y + .5 - WR / 2)
+        if x % 2 == 0:
+            if d < amp and (y * 7 + x * 5) % 13: pw_hot[y][x] = '│'
+            elif (y + x) % 3 == 0: pw_dim[y][x] = ':'
+        elif d < amp * 1.15 and (y + x) % 2 == 0:
+            pw_dim[y][x] = ':' if d < amp * .6 else '.'
+t = t.replace('{{pd-wave-dim}}', join(pw_dim)).replace('{{pd-wave-hot}}', join(pw_hot))
 
 # text
 last = fm['recent'][0]
