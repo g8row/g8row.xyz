@@ -90,7 +90,7 @@ deploys exclude `lastfm.json` (and `github.json`) so they don't wipe them.
 
 | | target | now |
 |---|---|---|
-| html + css + js | < 30 KB gzip | 34.6 KB: over, since the interactive work demos (+5.5 KB) |
+| html + css + js | < 36 KB gzip | 34.6 KB (was < 30 KB until the interactive work demos) |
 | fonts | 2 families | 58 KB latin (3 files); 28 KB cyrillic, never loaded on this english page |
 | javascript required | 0 | 0 (hero and bench render a static frame without it) |
 | animations | transform / opacity / text only | yes; paused off-screen, still under reduced motion |
