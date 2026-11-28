@@ -110,13 +110,15 @@
       pass: [[0, "<b>run %n passed</b>"]],
     };
     let run = 412, lastCycle = -1, shown = new Set(), lines = con.innerHTML.split("\n").filter(Boolean);
-    let seed = 1;
+    let seed = 1, offset = 0, lastT = 0;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
     const frame = t => {
-      const cycle = Math.floor(t / total);
+      lastT = t;
+      const cur = t + offset;
+      const cycle = Math.floor(cur / total);
       if (cycle !== lastCycle) { lastCycle = cycle; shown = new Set(); run++; }
-      let local = t % total, stage = stages[0][0], into = 0, dur = 1;
+      let local = cur % total, stage = stages[0][0], into = 0, dur = 1;
       for (const [s, d] of stages) { if (local < d) { stage = s; into = local; dur = d; break; } local -= d; }
 
       for (const [i, [when, line]] of script[stage].entries()) {
@@ -128,7 +130,11 @@
           con.innerHTML = lines.join("\n");
         }
       }
-      pills.forEach(p => p.classList.toggle("on", p.dataset.stage === stage));
+      pills.forEach(p => {
+        const on = p.dataset.stage === stage;
+        p.classList.toggle("on", on);
+        p.setAttribute("aria-pressed", String(on));
+      });
 
       const base = tpl.map(l => l.padEnd(C).split("")), hot = grid(R, C);
       const light = ([r, c], ch) => { hot[r][c] = ch || at(r, c); base[r][c] = " "; };
@@ -141,10 +147,10 @@
       if (stage === "flash" || stage === "boot" || stage === "test") {
         const busy = stage === "flash" ? 0.25 : 0.45;
         soc.forEach(p => { if (rnd() < busy) light(p, rnd() < 0.5 ? "▓" : "▒"); });
-        if (Math.floor(t * 6) % 2) light(act);
+        if (Math.floor(cur * 6) % 2) light(act);
       }
       if (stage === "boot" || stage === "test") {
-        const off = Math.floor(t * 14);
+        const off = Math.floor(cur * 14);
         uart.forEach((p, i) => { if (((i - off) % 7 + 7) % 7 < 2) light(p, "━"); });
       }
       if (stage === "pass") { soc.forEach(p => light(p, "▓")); light(act); }
@@ -156,6 +162,26 @@
       const n = Math.round(pct * 24);
       barEl.textContent = `${stage.padEnd(6)} [${"█".repeat(n)}${"░".repeat(24 - n)}] ${String(Math.round(pct * 100)).padStart(3)}%`;
     };
+    for (const p of pills) {
+      p.addEventListener("click", () => {
+        let start = 0;
+        for (const [s, d] of stages) { if (s === p.dataset.stage) break; start += d; }
+        const cycle = Math.max(0, lastCycle);
+        offset = cycle * total + start + 0.05 - lastT;
+        shown = new Set();
+        lines = [];
+        for (const [s] of stages) {
+          if (s === p.dataset.stage) break;
+          for (const [i, [, line]] of script[s].entries()) {
+            shown.add(s + i);
+            lines.push(line.replace("%n", String(run).padStart(4, "0")));
+          }
+        }
+        if (lines.length > 13) lines = lines.slice(-13);
+        con.innerHTML = lines.join("\n");
+        frame(lastT);
+      });
+    }
     loop(bench, 10, frame);
   }
 
@@ -420,8 +446,18 @@
     pen.addEventListener("pointercancel", end);
   }
 
-  // equip-1: the phone's record button starts and stops the capture
+  // equip-1: the phone's record button starts and stops the capture; reflow to 2 rows on narrow viewports
   const board = document.querySelector(".board");
+  if (board) {
+    const mqBoard = matchMedia("(max-width: 560px)");
+    const syncBoard = () => {
+      const v = mqBoard.matches;
+      board.classList.toggle("is-vert", v);
+      board.setAttribute("viewBox", v ? "0 0 410 428" : "0 0 560 290");
+    };
+    syncBoard();
+    mqBoard.addEventListener("change", syncBoard);
+  }
   const rec = board && board.querySelector(".recbtn");
   if (rec) {
     let live = true;
@@ -535,5 +571,27 @@
         card.style.setProperty("--my", `${e.clientY - r.top}px`);
       });
     }
+  }
+
+  // 4. scrollable table fade cue + sticky nav active section
+  const mWrap = document.querySelector(".matrix-wrap"), mScroll = mWrap && mWrap.querySelector(".matrix");
+  if (mWrap && mScroll) {
+    const syncMatrix = () => mWrap.classList.toggle("has-more", mScroll.scrollWidth - mScroll.clientWidth - mScroll.scrollLeft > 4);
+    mScroll.addEventListener("scroll", syncMatrix, { passive: true });
+    addEventListener("resize", syncMatrix, { passive: true });
+    syncMatrix();
+  }
+  const navLinks = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const secs = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (secs.length) {
+    const setNav = id => navLinks.forEach(a => {
+      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+    const io = new IntersectionObserver(entries => {
+      const hit = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (hit) setNav(hit.target.id);
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    secs.forEach(s => io.observe(s));
   }
 })();
