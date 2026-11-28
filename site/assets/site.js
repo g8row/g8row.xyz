@@ -486,6 +486,31 @@
         state.textContent = tick ? "running" : "paused";
       });
     }
+    // the rail's ascii sound wave, as on the tablet: accent strands that breathe and scroll, dotted gaps between.
+    // build.py bakes the first frame; this moves it. it calms down while the mic tile is muted.
+    const wave = pd.querySelector(".pd-wave");
+    if (wave) {
+      const [dimEl, hotEl] = wave.querySelectorAll("pre"), mic = pd.querySelector(".t.mic");
+      const R = 38, C = 9;
+      let lvl = 1;
+      loop(wave, 12, t => {
+        lvl += ((mic && mic.classList.contains("off") ? 0.3 : 1) - lvl) * 0.08;
+        const dim = grid(R, C), hot = grid(R, C), scroll = Math.floor(t * 9);
+        for (let x = 0; x < C; x++) {
+          const swing = Math.abs(Math.sin(x * 1.9 + 0.7 + t * (1.1 + x * 0.31))) * (0.65 + 0.35 * Math.sin(t * 2.3 + x * 1.7));
+          const amp = (R / 2) * (0.14 + 0.78 * lvl * swing);
+          for (let y = 0; y < R; y++) {
+            const d = Math.abs(y + 0.5 - R / 2);
+            if (x % 2 === 0) {
+              if (d < amp && (y * 7 + x * 5 + scroll) % 13) hot[y][x] = "│";
+              else if ((y + x) % 3 === 0) dim[y][x] = ":";
+            } else if (d < amp * 1.15 && (y + x + scroll) % 2 === 0) dim[y][x] = d < amp * 0.6 ? ":" : ".";
+          }
+        }
+        dimEl.textContent = text(dim);
+        hotEl.textContent = text(hot);
+      });
+    }
     const clock = pd.querySelector("[data-clock]");
     if (clock) {
       const [h, m] = clock.querySelectorAll("b"), [day, date] = clock.querySelectorAll("span");
